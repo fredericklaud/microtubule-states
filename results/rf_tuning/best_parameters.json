@@ -1,0 +1,9 @@
+{
+    "n_estimators": 300.0,
+    "max_depth": NaN,
+    "min_samples_leaf": 2.0,
+    "validation_accuracy": 0.9852207648254203,
+    "validation_macro_precision": 0.8925899208279141,
+    "validation_macro_recall": 0.9421944825834556,
+    "validation_macro_f1": 0.9146867157498519
+}
