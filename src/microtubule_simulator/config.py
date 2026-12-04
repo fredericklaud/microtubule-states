@@ -3,8 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
-
-PauseExitMode = Literal["paper", "observable"]
+PauseExitMode = Literal["paper", "observable", "literature"]
 
 
 @dataclass(frozen=True)
@@ -33,6 +32,11 @@ class SimulatorConfig:
     shortening_rate_um_per_min: float = 20.0
     pause_rate_per_min: float = 0.1
     rescue_rate_per_min: float = 0.136
+    
+    # Experimental pause-exit rates from Grigoriev et al. (2006)
+    # Swiss 3T3 fibroblasts, control condition
+    pause_to_growth_rate_per_min: float = 2.1
+    pause_to_shortening_rate_per_min: float = 0.9
 
     # Reduced representation of time-varying free GTP-tubulin
     mean_gtp_tubulin_micromolar: float = 4.4
@@ -83,6 +87,10 @@ class SimulatorConfig:
                 self.gtp_noise_sd_micromolar,
             "measurement_noise_sd_um":
                 self.measurement_noise_sd_um,
+            "pause_to_growth_rate_per_min":
+                self.pause_to_growth_rate_per_min,
+            "pause_to_shortening_rate_per_min":
+                self.pause_to_shortening_rate_per_min,
         }
 
         for name, value in nonnegative_values.items():
@@ -91,8 +99,11 @@ class SimulatorConfig:
 
         if self.dt_min > self.duration_min:
             raise ValueError("dt_min cannot exceed duration_min.")
-
-        if self.pause_exit_mode not in {"paper", "observable"}:
+        
+        if self.pause_exit_mode not in {
+            "paper", "observable", "literature"
+        }:
             raise ValueError(
-                "pause_exit_mode must be 'paper' or 'observable'."
+                "pause_exit_mode must be 'paper', "
+                "'observable', or 'literature'."
             )

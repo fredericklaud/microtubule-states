@@ -14,8 +14,6 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from microtubule_simulator.config import SimulatorConfig
-from microtubule_simulator.simulator import simulate_trajectory
 from microtubule_dataset_utils import (
     STATE_ORDER,
     create_manifest,
@@ -25,12 +23,13 @@ from microtubule_dataset_utils import (
     state_distribution,
     validate_trajectory,
 )
+from microtubule_simulator.config import SimulatorConfig
+from microtubule_simulator.simulator import simulate_trajectory
 from microtubule_trajectory_plots import (
     SIGNAL_COLUMNS,
     page_trajectory_ids,
     trajectory_overlay_figure,
 )
-
 
 STATE_COLORS = {"growing": "#18a999", "paused": "#e3a018", "shortening": "#d95368"}
 MAX_BATCH_SAMPLES_ESTIMATE = 600_000
@@ -42,6 +41,37 @@ def simulator_controls() -> SimulatorConfig:
     """Create a new immutable config from a small, scientifically useful control set."""
     d = SimulatorConfig()
     st.sidebar.header("Simulation parameters")
+
+    preset = st.sidebar.selectbox(
+        "Simulation regime",
+        (
+            "Original baseline",
+            "Literature - Moderate rescue",
+            "Literature - High rescue",
+            "Custom",
+        ),
+    )
+
+    literature_preset = preset.startswith("Literature")
+
+    pause_default = (
+        1.2 if literature_preset else float(d.pause_rate_per_min)
+    )
+    rescue_default = {
+        "Literature - Moderate rescue": 0.5,
+        "Literature - High rescue": 2.64,
+    }.get(preset, float(d.rescue_rate_per_min))
+
+    pause_exit_mode = st.sidebar.selectbox(
+        "Pause-exit mode",
+        ("observable", "paper", "literature"),
+        index=2 if literature_preset else 0,
+        key=f"pause_mode_{preset}",
+    )
+
+    st.sidebar.caption(
+        "Presets initialize parameters; individual controls remain editable."
+    )
     duration = st.sidebar.number_input(
         "Maximum duration (min)", min_value=0.1, max_value=120.0,
         value=float(d.duration_min), step=1.0,
@@ -78,12 +108,31 @@ def simulator_controls() -> SimulatorConfig:
         )
         pause_rate = st.number_input(
             "Pause rate (1/min)", min_value=0.0, max_value=100.0,
-            value=float(d.pause_rate_per_min), step=0.01, format="%.3f",
+            value=pause_default, step=0.01, format="%.3f",
+            key=f"pause_rate_{preset}",
         )
         rescue_rate = st.number_input(
             "Rescue rate (1/min)", min_value=0.0, max_value=100.0,
-            value=float(d.rescue_rate_per_min), step=0.01, format="%.3f",
+            value=rescue_default, step=0.01, format="%.3f",
+            key=f"rescue_rate_{preset}",
         )
+        pause_to_growth = d.pause_to_growth_rate_per_min
+        pause_to_shortening = d.pause_to_shortening_rate_per_min
+
+        if pause_exit_mode == "literature":
+            pause_to_growth = st.number_input(
+                "Pause to growth (1/min)",
+                min_value=0.0, max_value=100.0,
+                value=float(d.pause_to_growth_rate_per_min),
+                step=0.1, format="%.3f",
+            )
+            pause_to_shortening = st.number_input(
+                "Pause to shortening (1/min)",
+                min_value=0.0, max_value=100.0,
+                value=float(d.pause_to_shortening_rate_per_min),
+                step=0.1, format="%.3f",
+            )
+
         initial_cap = st.number_input(
             "Initial GTP cap size (μm)", min_value=0.0, max_value=100.0,
             value=float(d.initial_cap_um), step=0.1,
@@ -102,6 +151,9 @@ def simulator_controls() -> SimulatorConfig:
         shortening_rate_um_per_min=shortening,
         pause_rate_per_min=pause_rate,
         rescue_rate_per_min=rescue_rate,
+        pause_exit_mode=pause_exit_mode,
+        pause_to_growth_rate_per_min=pause_to_growth,
+        pause_to_shortening_rate_per_min=pause_to_shortening,
     )
 
 
@@ -178,7 +230,7 @@ def show_single_run(config: SimulatorConfig) -> None:
             frame = simulate_trajectory(config=run_config, trajectory_id="streamlit_single")
             validate_trajectory(frame, "streamlit_single")
             st.session_state["single_result"] = {"frame": frame, "config": asdict(run_config)}
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             st.error(f"Simulation failed: {exc}")
 
     result = st.session_state.get("single_result")
@@ -386,7 +438,7 @@ def show_batch_run(config: SimulatorConfig) -> None:
                 st.session_state.pop("batch_overlay_selected_ids", None)
                 st.session_state.pop("batch_overlay_page", None)
             st.success("Dataset generated and split by complete trajectory.")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             st.error(f"Batch generation failed: {exc}")
         finally:
             progress.empty()

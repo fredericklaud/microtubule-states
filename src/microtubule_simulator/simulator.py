@@ -9,9 +9,16 @@ import pandas as pd
 
 from microtubule_simulator.config import SimulatorConfig
 
-
 STATES = {"growing", "paused", "shortening"}
-EVENTS = {"none", "pause", "catastrophe", "rescue", "depolymerized"}
+# EVENTS = {"none", "pause", "catastrophe", "rescue", "depolymerized"}
+EVENTS = {
+    "none",
+    "pause",
+    "resume",
+    "catastrophe",
+    "rescue",
+    "depolymerized",
+}
 
 
 def _event_occurs(
@@ -178,14 +185,28 @@ def simulate_trajectory(
                 - config.hydrolysis_rate_um_per_min * step_dt,
             )
 
-            if cap_um <= 0.0:
-                event = "catastrophe"
+            if config.pause_exit_mode == "literature":
+                growth_exit = config.pause_to_growth_rate_per_min
+                shortening_exit = (
+                    config.pause_to_shortening_rate_per_min
+                )
+                total_exit = growth_exit + shortening_exit
 
+                if _event_occurs(total_exit, step_dt, rng):
+                    if rng.random() < growth_exit / total_exit:
+                        state = "growing"
+                        event = "resume"
+                    else:
+                        state = "shortening"
+                        event = "catastrophe"
+
+            elif cap_um <= 0.0:
                 if config.pause_exit_mode == "paper":
                     length_um = 0.0
                     event = "depolymerized"
                 else:
                     state = "shortening"
+                    event = "catastrophe"
 
         elif active_state == "shortening":
             cap_um = 0.0
@@ -199,15 +220,28 @@ def simulate_trajectory(
                 event = "depolymerized"
 
             elif (
-                cap_change_rate >= 0.0
-                and _event_occurs(
-                    config.rescue_rate_per_min,
-                    step_dt,
-                    rng,
+                (
+                    config.pause_exit_mode == "literature"
+                    and growth_rate > 0.0
                 )
+                or cap_change_rate >= 0.0
+            ) and _event_occurs(
+                config.rescue_rate_per_min,
+                step_dt,
+                rng,
             ):
                 state = "growing"
                 event = "rescue"
+
+                if config.pause_exit_mode == "literature":
+                    # Empirical cap reformation after rescue.
+                    cap_um = min(
+                        length_um,
+                        max(
+                            config.initial_cap_um,
+                            growth_rate * step_dt,
+                        ),
+                    )
 
         else:
             raise RuntimeError(f"Unknown simulator state: {active_state}")
