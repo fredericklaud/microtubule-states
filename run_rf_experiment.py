@@ -14,11 +14,11 @@ from microtubule_rfml import (
 )
 
 # Dataset paths
-TRAIN_PATH = Path("microtubule_train1.csv")
-VALIDATION_PATH = Path("microtubule_validation1.csv")
-TEST_PATH = Path("microtubule_test1.csv")
+TRAIN_PATH = Path("datasets/literature_guided_200/combined/microtubule_train.csv")
+VALIDATION_PATH = Path("datasets/literature_guided_200/combined/microtubule_validation.csv")
+TEST_PATH = Path("datasets/literature_guided_200/combined/microtubule_test.csv")
 
-OUTPUT_DIR = Path("results/rf_baseline")
+OUTPUT_DIR = Path("results/rf_literature_guided")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -91,9 +91,11 @@ def main():
         print("\nFeature Importance:")
         print(metrics["feature_importance"].round(4).to_string(index=False))
 
-    # 6. Save metrics
+    # 6. Save complete evaluation results
+    state_order = ["growing", "paused", "shortening"]
+
     results = {
-        "experiment": "rf_baseline",
+        "experiment": "rf_literature_guided",
         "model_parameters": {
             "n_estimators": 300,
             "max_depth": None,
@@ -106,17 +108,40 @@ def main():
             "precision_macro": float(validation_metrics["precision_macro"]),
             "recall_macro": float(validation_metrics["recall_macro"]),
             "f1_macro": float(validation_metrics["f1_macro"]),
+            "classification_report": validation_metrics["classification_report"],
+            "confusion_matrix": validation_metrics["confusion_matrix"].tolist(),
         },
         "test": {
             "accuracy": float(test_metrics["accuracy"]),
             "precision_macro": float(test_metrics["precision_macro"]),
             "recall_macro": float(test_metrics["recall_macro"]),
             "f1_macro": float(test_metrics["f1_macro"]),
+            "classification_report": test_metrics["classification_report"],
+            "confusion_matrix": test_metrics["confusion_matrix"].tolist(),
         },
     }
 
     with open(OUTPUT_DIR / "metrics.json", "w") as file:
         json.dump(results, file, indent=4)
+
+    for split_name, metrics in [
+        ("validation", validation_metrics),
+        ("test", test_metrics),
+    ]:
+        report = pd.DataFrame(metrics["classification_report"]).transpose()
+        report.to_csv(
+            OUTPUT_DIR / f"{split_name}_classification_report.csv"
+        )
+
+        confusion = pd.DataFrame(
+            metrics["confusion_matrix"],
+            index=state_order,
+            columns=state_order,
+        )
+        confusion.index.name = "actual_state"
+        confusion.to_csv(
+            OUTPUT_DIR / f"{split_name}_confusion_matrix.csv"
+        )
 
     validation_metrics["feature_importance"].to_csv(
         OUTPUT_DIR / "feature_importance.csv", index=False

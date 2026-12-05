@@ -1,0 +1,6 @@
+feature,importance
+rolling_mean_velocity_um_per_min,0.5531994987192271
+velocity_um_per_min,0.21710371043229462
+previous_velocity_um_per_min,0.17145502659966402
+length_um_observed,0.03328852074025659
+rolling_std_velocity_um_per_min,0.024953243508557606
