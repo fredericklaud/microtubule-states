@@ -9,13 +9,12 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from collections.abc import Callable
 from dataclasses import asdict, replace
-from datetime import datetime, timezone
-from typing import Callable
+from datetime import UTC, datetime
 
 import numpy as np
 import pandas as pd
-
 
 REQUIRED_COLUMNS = {
     "trajectory_id",
@@ -170,7 +169,7 @@ def create_manifest(
         raise ValueError("Manifest ratios must include train, validation, and test and total 1.0")
     manifest = {
         "schema_version": "microtubule_streamlit_dataset_v0.1",
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(UTC).isoformat(),
         "simulator_config_base": asdict(config),
         "trajectory_seed_rule": "seed = base_seed + zero_based_trajectory_index",
         "base_seed": base_seed,

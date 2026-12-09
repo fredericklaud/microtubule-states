@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify the two released datasets and their manifest-defined splits.
 
 Uses the Python standard library only. Run from the repository root:

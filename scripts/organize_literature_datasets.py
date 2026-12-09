@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Relocate only verified 200-trajectory dataset exports from experiments/.
 
 Usage (repo root):

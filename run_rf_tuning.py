@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from microtubule_rfml import extract_features, train_random_forest, evaluate_model
+from microtubule_rfml import evaluate_model, extract_features, train_random_forest
 
 DATA_DIR = Path(".")
 RESULTS_DIR = Path("results/rf_tuning")

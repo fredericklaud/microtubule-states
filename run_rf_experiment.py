@@ -7,10 +7,9 @@ from pathlib import Path
 import pandas as pd
 
 from microtubule_rfml import (
-    FEATURE_COLUMNS,
+    evaluate_model,
     extract_features,
     train_random_forest,
-    evaluate_model,
 )
 
 # Dataset paths

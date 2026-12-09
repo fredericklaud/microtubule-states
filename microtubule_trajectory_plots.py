@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from colorsys import hsv_to_rgb
 from collections.abc import Sequence
+from colorsys import hsv_to_rgb
 
 import pandas as pd
-
+import plotly.graph_objects as go
 
 SIGNAL_COLUMNS = {
     "Observed length": "length_um_observed",
@@ -36,7 +36,7 @@ def trajectory_overlay_figure(
     signal: str = "Observed length",
     *,
     show_legend: bool = True,
-) -> "go.Figure":
+) -> go.Figure:
     """Overlay only selected trajectories on shared time and length axes.
 
     Does not align, interpolate, trim, or modify individual time series.

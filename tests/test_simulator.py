@@ -7,7 +7,6 @@ import pytest
 from microtubule_simulator.config import SimulatorConfig
 from microtubule_simulator.simulator import simulate_trajectory
 
-
 REQUIRED_COLUMNS = {
     "trajectory_id",
     "time_min",

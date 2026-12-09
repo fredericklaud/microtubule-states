@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Create verified train/validation/test CSVs from the complete datasets.
 
 Run from any directory: python scripts/materialize_literature_splits.py
