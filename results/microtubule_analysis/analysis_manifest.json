@@ -1,0 +1,91 @@
+{
+  "bootstrap": "paired trajectory percentile bootstrap",
+  "seed": 602,
+  "replicates": 2000,
+  "resampling_unit": "test trajectory",
+  "models": [
+    "svm",
+    "rf",
+    "cnn",
+    "lstm"
+  ],
+  "states": [
+    "growing",
+    "paused",
+    "shortening"
+  ],
+  "prediction_and_metric_hashes": {
+    "A_to_A": {
+      "svm": {
+        "predictions_sha256": "2550082b4adf9d720b6a14eb2465e605b3ddfc214ae4b7d4efc84e268b5ae176",
+        "metrics_sha256": "2cb6d420ed1ed5ea6b276a38469f075287475ba2b38ec95b7f5727e45d216fac"
+      },
+      "rf": {
+        "predictions_sha256": "e69e27a8026725174edca116a4636847a04beebf8ad4bf3e42448c7eae0bd7e8",
+        "metrics_sha256": "7ff7c4bf1fe12eb4de6137943f7cde0f268ae4365e52005586a7c07ea21a4c47"
+      },
+      "cnn": {
+        "predictions_sha256": "f5987a8af8fd9aa8d3df7f3f5bb0b5f69c23ac40068527aa5713f9167c4e2e8e",
+        "metrics_sha256": "d7ea70ad899ab6f9b54dbd99150affec07a88af429c27dc3aafb46dd62238f8a"
+      },
+      "lstm": {
+        "predictions_sha256": "58252c31a5dc4311ca044e92b50f2d0ef504f88ee4533a995d26540a428b71c2",
+        "metrics_sha256": "b1d95367752041803c25ea8ca94fa1ecc079fc87c7b4db3b5759f731befb9272"
+      }
+    },
+    "B_to_B": {
+      "svm": {
+        "predictions_sha256": "8f31982080f036e7f662e0d497f280b1356fdc076cbd41a7e6751f3376296cc6",
+        "metrics_sha256": "46d9ca7da7dbeb7eebccae98e3a39f5663d584372c6f42f76f3512dead968947"
+      },
+      "rf": {
+        "predictions_sha256": "755015b9003201c7f5ea3984d590141838c228eae0c89b196e67b87821121e18",
+        "metrics_sha256": "398ea0c2598dfc569efc37dbf92a2cb851ce742ec0927dd466cebbcd39596195"
+      },
+      "cnn": {
+        "predictions_sha256": "79a2c822c848cb27277cc48b799a47820f6cf132aa00238009d72a310db79059",
+        "metrics_sha256": "8248f958a8fc3138b6f7cfbbd279e29a08c8c51b6d38bcfbe90f109602277ae1"
+      },
+      "lstm": {
+        "predictions_sha256": "9c8d8871a578206fdb943f4d6ea75bd1156b64beb59d80e159b59bd5e719adbd",
+        "metrics_sha256": "2e9f4c8e1d4ac81644d89b81fe5f085c41bede9d65eb7a0eaca22b2ff37d57b3"
+      }
+    },
+    "A_to_B": {
+      "svm": {
+        "predictions_sha256": "36556a31ca112b002f8ee1ebd7202cebcdf7413f2b535ecb8468e5b31a91de40",
+        "metrics_sha256": "d9b10b56ecc63c2cb2920d96f23ad77883c6b021ea2feb925d2686e55d37e4c2"
+      },
+      "rf": {
+        "predictions_sha256": "2edd87b067e162c8fefd4e31a57b79b9f752afa5ab52fb9e49c0cab5f4b3522a",
+        "metrics_sha256": "10eaf5f805bc53569b345134ed3181cf90adccffabd925602658734372e97231"
+      },
+      "cnn": {
+        "predictions_sha256": "0bac55b0e2e9e99af9efb4ce6031e65a02828617792913ef1b3fa2c4454f2a96",
+        "metrics_sha256": "8c7063bcb64bcda3f24f33b3b1528023c1a980cb77bc9c31629c018da8edaf10"
+      },
+      "lstm": {
+        "predictions_sha256": "114105c6229502658d7e21470a5cd8eb4eeba0aad20f506e1625d96f98ae2ff1",
+        "metrics_sha256": "12f3cb9a100a108c572bc5c9dd612d71b4610b1379664d5029e0c57ea44b4baa"
+      }
+    },
+    "B_to_A": {
+      "svm": {
+        "predictions_sha256": "d7440e512b4bac3a2b7375a90dfc9c219866bbca6d885beb5f7d6bfedb5d83f5",
+        "metrics_sha256": "9fd23bda778abfedd7ea746ef57c584105f7f791dfd377c055c3e8b3d0803aa1"
+      },
+      "rf": {
+        "predictions_sha256": "d7b131e06706aec344089654df12c35b12acf01af05a492ab0eacff9a84323dd",
+        "metrics_sha256": "b4a2b71569b4deea5ef6024e2a9858e27c7b25e77d7509e3d7e571da678d04a7"
+      },
+      "cnn": {
+        "predictions_sha256": "db70777424b7743fd730fffc8b4f6fd08743a3dda7174287c733d5e8bf9794c2",
+        "metrics_sha256": "8e9f1aa2a0494e2bee3322d6be0f97fcffbf9d1e8807c57257647a564b1db9c1"
+      },
+      "lstm": {
+        "predictions_sha256": "75e1987d9a221a7f1cb2c79d4ff2f1fbf4d34a1307b8398e8ff8d724907a2b43",
+        "metrics_sha256": "a6b9140422b95e8c7bf1905b9dd611fbd714a9e406a739bc741af1d075a5d495"
+      }
+    }
+  }
+}
