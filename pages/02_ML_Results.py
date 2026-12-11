@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from microtubule_simulator.prediction_explorer_ui import render_prediction_explorer
 from microtubule_simulator.results_display import (
     count_test_observations,
     report_rows,
@@ -65,7 +66,9 @@ val_f1 = m.get("validation", {}).get("macro_f1")
 col3.metric("Val macro-F1", f"{val_f1:.3f}" if val_f1 is not None else "Not saved")
 col4.metric("Test observations", f"{count_test_observations(m):,}")
 
-t1, t2, t3 = st.tabs(["Confusion & per-class", "Training details", "Test predictions"])
+t1, t2, t3, t4 = st.tabs([
+    "Confusion & per-class", "Training details", "Test predictions", "Prediction Explorer",
+])
 with t1:
     states = states_for(m)
     matrix = m["test"]["confusion_matrix"]
@@ -122,3 +125,6 @@ with t3:
         truth_column = "true_state" if "true_state" in subset else "state"
         mismatches = int((subset[truth_column] != subset["predicted_state"]).sum())
         st.write(f"Misclassified observations for this trajectory: {mismatches}/{len(subset)}")
+
+with t4:
+    render_prediction_explorer(ROOT)
