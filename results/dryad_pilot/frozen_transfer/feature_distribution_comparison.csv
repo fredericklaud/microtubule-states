@@ -1,0 +1,11 @@
+trained_on,feature,synthetic_median,real_median,synthetic_5th,synthetic_95th,real_outside_synthetic_5th_95th_pct
+A,length_um_observed,7.8048,1.204,1.4346,19.8872,72.1
+A,velocity_um_per_min,2.0527,0.0729,-25.259,16.9789,0.0
+A,previous_velocity_um_per_min,2.1176,0.0729,-25.259,16.9881,0.0
+A,rolling_mean_velocity_um_per_min,3.688,0.0893,-20.9332,9.9327,0.0
+A,rolling_std_velocity_um_per_min,6.3125,0.2568,2.8189,11.4545,99.7
+B,length_um_observed,9.3834,1.204,1.6186,27.6627,83.0
+B,velocity_um_per_min,2.3548,0.0729,-24.8541,16.9428,0.0
+B,previous_velocity_um_per_min,2.3942,0.0729,-24.8507,16.9487,0.0
+B,rolling_mean_velocity_um_per_min,3.7151,0.0893,-20.7977,9.8794,0.0
+B,rolling_std_velocity_um_per_min,6.4211,0.2568,2.8475,12.0172,99.7

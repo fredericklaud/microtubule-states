@@ -11,6 +11,7 @@ PAGE_CONFIG = {
     "03_Cross_Regime": ("Cross-Regime Evaluation", "🔄"),
     "04_Scientific_Analysis": ("Scientific Analysis", "📈"),
     "05_Transition_Insights": ("Transition Insights", "⚡"),
+    "06_Dryad_Pilot": ("Experimental Data (Dryad)", "🔬"),
 }
 
 pages = [

@@ -1,0 +1,59 @@
+{
+  "type": "exploratory_frozen_synthetic_to_real_predictions",
+  "dryad_doi": "10.5061/dryad.6djh9w16v",
+  "reference_labels_available": false,
+  "accuracy_or_f1_computed": false,
+  "selected_trace_count": 5,
+  "resample_interval_seconds": 0.6,
+  "resample_method": "median of completed 0.6-second bins",
+  "input_representation": "relative tip displacement plus assumed anchor",
+  "assumed_initial_length_um": 0.5,
+  "caution": "Dryad tip position is not measured absolute microtubule length; force, noise, and time scales differ from synthetic training. Predictions are unvalidated.",
+  "traces": [
+    {
+      "trace_id": "dryad_01",
+      "source_file": "09_0520_014740_(ADM___Pause).pxp_FC_bin1_trace1.csv",
+      "original_samples": 4617,
+      "resampled_bins": 38,
+      "min_force_pN": 0.9054,
+      "median_force_pN": 0.9436,
+      "duration_min": 0.37
+    },
+    {
+      "trace_id": "dryad_02",
+      "source_file": "09_0605_040820_(5_Rescues).pxp_FC_bin2_trace15.csv",
+      "original_samples": 8391,
+      "resampled_bins": 70,
+      "min_force_pN": 1.9916,
+      "median_force_pN": 2.0097,
+      "duration_min": 0.69
+    },
+    {
+      "trace_id": "dryad_03",
+      "source_file": "09_0605_040820_(5_Rescues).pxp_FC_bin2_trace16.csv",
+      "original_samples": 64396,
+      "resampled_bins": 536,
+      "min_force_pN": 1.9833,
+      "median_force_pN": 2.0066,
+      "duration_min": 5.35
+    },
+    {
+      "trace_id": "dryad_04",
+      "source_file": "09_0728_125507_(2_ADMs_-_Cat_-_Rupture).pxp_FC_bin3_trace20.csv",
+      "original_samples": 91692,
+      "resampled_bins": 764,
+      "min_force_pN": 3.9286,
+      "median_force_pN": 3.9937,
+      "duration_min": 7.63
+    },
+    {
+      "trace_id": "dryad_05",
+      "source_file": "09_0728_125507_(2_ADMs_-_Cat_-_Rupture).pxp_FC_bin3_trace21.csv",
+      "original_samples": 120672,
+      "resampled_bins": 1005,
+      "min_force_pN": 3.9468,
+      "median_force_pN": 3.9954,
+      "duration_min": 10.04
+    }
+  ]
+}
