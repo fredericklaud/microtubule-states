@@ -1,178 +1,171 @@
 # Machine Learning Identification of Microtubule Dynamic States
 
-AI and machine-learning framework for identifying growth, pause, and shortening states in noisy microtubule length trajectories. The project compares conventional velocity thresholds, classical classifiers, Hidden Markov Models, and sequence models, and modern neural networks, with emphasis on pause detection, transition accuracy, and noise robustness.
+**From literature-informed simulation to machine-learning classification and exploratory experimental transfer.**
 
-## Overview
+This project investigates whether machine-learning models can identify when a microtubule is **growing**, **paused**, or **shortening** from noisy time-series measurements. We developed a reproducible stochastic simulator, evaluated four classifiers (SVM, Random Forest, 1D CNN, and LSTM), studied errors at state transitions, and tested frozen models on selected experimental recordings. A six-page Streamlit dashboard makes the methods and results explorable.
 
-Microtubules are dynamic cellular polymers that repeatedly transition among three principal states:
+> **Main finding:** CNN and LSTM achieved approximately **0.97 macro-F1** on held-out synthetic trajectories. However, exploratory transfer to experimental Dryad recordings produced overwhelmingly *paused* predictions. Strong synthetic performance does **not** establish experimental classification accuracy.
 
-- **Growth:** microtubule length increases over time.
-- **Pause:** length remains approximately constant.
-- **Shortening:** microtubule length decreases over time.
+## Biological motivation
 
-These behaviors form **microtubule dynamic instability** and influence cell structure, intracellular transport, chromosome segregation, and the action of several microtubule-targeting cancer drugs. Reliable state identification is necessary for estimating scientifically meaningful quantities such as growth rate, shortening rate, catastrophe frequency, rescue frequency, and pause duration.
+Microtubules are polymers of α/β-tubulin dimers whose dynamic ends can switch among three observable behaviors:
 
-## Research Question
+- **Growing:** length increases as tubulin is incorporated.
+- **Paused:** little net change in length is observed.
+- **Shortening:** length decreases, often rapidly.
 
-> Can statistical and machine-learning methods identify microtubule growth, pause, and shortening states more accurately and robustly than conventional velocity-threshold methods?
+The transitions are biologically important: **catastrophe** refers to a switch toward shortening, and **rescue** refers to recovery from shortening to growth. Reliable state identification can support measurements of growth and shortening rates, pause durations, and transition frequencies.
 
-The working hypothesis is that models using temporal context and state-transition structure will preserve better pause-state classification and transition-event accuracy as measurement noise increases.
+## Research question and approach
 
-## Core Task
+**Can classical and sequence-based machine-learning models distinguish three microtubule dynamic states, detect changes between them, and generalize beyond their training conditions?**
 
-Given a microtubule length trajectory
+Our workflow has four stages:
 
-$$
-L(t_1), L(t_2), \ldots, L(t_n),
-$$
+1. **Simulate:** Generate noisy, labeled trajectories with growth, pause, catastrophe, rescue, and stochastic variability.
+2. **Classify:** Train and compare SVM, Random Forest (RF), 1D CNN, and LSTM models.
+3. **Validate:** Evaluate on unseen trajectories and across two simulation regimes, including transition-event metrics and uncertainty estimates.
+4. **Explore experimental transfer:** Apply frozen synthetic-data models to selected published recordings without retraining and examine prediction behavior and feature mismatch.
 
-the system must infer a state at every time point:
+### Data and leakage prevention
 
-$$
-S_t \in \{G, P, S\},
-$$
+We generated **200 trajectories per regime** with independent identifiers and seeds:
 
-where $G$ is growth, $P$ is pause, and $S$ is shortening.
+| Dataset | Rescue-rate setting | Train | Validation | Test |
+|---|---:|---:|---:|---:|
+| Regime A | 0.50 min⁻¹ | 140 | 30 | 30 |
+| Regime B | 2.64 min⁻¹ | 140 | 30 | 30 |
 
-The intended output is a complete time-aligned state sequence together with detected transition events and, when supported by the model, state probabilities or confidence values.
+Splits are made **by complete trajectory**, never by randomly shuffling individual time points. Models use observable trajectory-derived information rather than hidden simulator variables or ground-truth states. The CNN and LSTM use 16-observation temporal windows; SVM and RF use engineered, causally constructed temporal features. Consequently, differences between model families cannot be attributed solely to architecture.
 
-## Conventional Baseline
+## Models compared
 
-The baseline method estimates local velocity:
+| Model | Why it was included |
+|---|---|
+| **Support Vector Machine (SVM)** | Classical discriminative baseline using engineered length/velocity features. |
+| **Random Forest (RF)** | Nonlinear tree-based baseline with interpretable feature-importance summaries. |
+| **1D Convolutional Neural Network (CNN)** | Learns local patterns in short measurement sequences. |
+| **Long Short-Term Memory network (LSTM)** | Uses sequential context to model evolving movement patterns. |
 
-$$
-v_t = \frac{L(t+1)-L(t)}{\Delta t}
-$$
+## Evaluation and main findings
 
-and applies a fixed threshold $\epsilon$:
+**Macro-F1** is the primary state-classification metric: it gives the growing, paused, and shortening classes equal weight, even when their observation counts differ. We also report per-state precision/recall/F1, confusion matrices, balanced accuracy, and Matthews correlation coefficient (MCC).
 
-$$
-S_t =
-\begin{cases}
-G, & v_t > \epsilon, \\
-P, & |v_t| \leq \epsilon, \\
-S, & v_t < -\epsilon.
-\end{cases}
-$$
+### State classification: held-out test macro-F1
 
-This method is interpretable and easy to implement, but its performance can deteriorate under measurement noise, missing frames, irregular sampling, tracking errors, outliers, and ambiguous slow-motion regimes.
+| Model | Within A | Within B | Train A → Test B | Train B → Test A |
+|---|---:|---:|---:|---:|
+| SVM | 0.9240 | 0.8671 | 0.9042 | 0.8782 |
+| RF | 0.9581 | 0.9437 | 0.9391 | 0.9584 |
+| CNN | **0.9741** | **0.9689** | **0.9652** | **0.9739** |
+| LSTM | 0.9722 | 0.9684 | 0.9625 | 0.9727 |
 
-## Planned Model Comparison
+The CNN and LSTM generally performed best on synthetic states. Their classification scores were close: **paired 95% confidence intervals did not establish a clear CNN-versus-LSTM difference** in the evaluated comparisons.
 
-The project will compare methods of increasing complexity:
+### Detecting transitions is harder
 
-1. **Velocity-threshold classifier** — conventional interpretable baseline.
-2. **Classical machine-learning classifier** — initially an SVM or random forest using local temporal features.
-3. **Hidden Markov Model** — models the biological state as hidden while representing state persistence and transitions.
-4. **Small sequence model** — a compact 1-D CNN or LSTM, treated as an extension if project time permits.
+A model can label most time points correctly and still miss the precise moment a microtubule changes state. We therefore evaluated **event-level precision, recall, and F1**, matching predicted transitions to reference events within a tolerance of **±2 observations**.
 
-A strong minimum viable comparison consists of the threshold baseline, one classical classifier, and a Hidden Markov Model.
+| Model | Event F1: within A | Event F1: within B |
+|---|---:|---:|
+| SVM | 0.2324 | 0.1840 |
+| RF | 0.3905 | 0.3721 |
+| CNN | 0.6524 | 0.6875 |
+| LSTM | **0.7039** | **0.6969** |
 
-## Data Strategy
+LSTM had the highest observed event F1 across the tested conditions, although these values alone do not establish a statistically significant advantage over CNN.
 
-The primary dataset will consist of fully labeled synthetic trajectories generated by a stochastic growth-pause-shortening simulator based on the scientific framework of Amoah-Darko and White.
+### Statistical reliability
 
-Each trajectory should record:
+We used **trajectory-cluster bootstrap resampling with 2,000 repetitions** to obtain 95% confidence intervals and conduct paired model comparisons. Resampling whole trajectories preserves the dependence among observations from the same simulated microtubule.
 
-- Time
-- Noise-free microtubule length
-- Observed length after measurement corruption
-- True growth, pause, or shortening state
-- Transition events
-- Generating velocities and transition parameters
-- Noise level and sampling interval
-- Missing observations, outliers, and tracking-error indicators
+## Experimental Dryad pilot: an important limitation
 
-Synthetic data provide exact frame-level labels and transition times that are difficult to obtain from experimental microscopy. A smaller experimental dataset may later be used for external biological validation.
+We explored synthetic-to-experimental transfer using **five selected recordings** from [Dryad DOI: 10.5061/dryad.6djh9w16v](https://doi.org/10.5061/dryad.6djh9w16v). These recordings contain microtubule-tip displacement, time, and force measurements. They are not directly interchangeable with absolute microtubule-length trajectories, and the analyzed CSVs did not provide verified growing/paused/shortening labels at every observation.
 
-Training, validation, and test partitions must be created at the **complete-trajectory level**. Time points from the same trajectory must not appear in different partitions, because that would introduce information leakage.
+Eight frozen models (four model types trained separately on regimes A and B) were applied without retraining. Across those predictions:
 
-## Possible Model Inputs
+- Approximately **99.66–99.91%** of predictions were **paused**, depending on model and regime.
+- Agreement among the four models within a regime was approximately **99.7%**, largely because their predictions collapsed to the same state.
+- The experimental and synthetic feature distributions differed substantially. For example, the median rolling velocity standard deviation in the experimental pilot was approximately **0.257 µm/min**, versus **6.31–6.42 µm/min** in the synthetic training data.
 
-- Raw length values within a temporal window
-- Local and smoothed velocity
-- Acceleration or change in velocity
-- Local mean, variance, and trend
-- Elapsed time in the apparent current state
-- Sampling interval and missing-observation indicators
+**High agreement is not high accuracy.** Without verified time-point ground truth, we cannot calculate experimental classification accuracy or claim successful biological validation. The pilot illustrates the need for measurement-compatible preprocessing, domain adaptation, and labeled experimental evaluation.
 
-## Evaluation
+The original large experimental files and trained-model binaries are **not** required to browse the saved dashboard results and are not intended for the cloud demo deployment.
 
-The models will be evaluated at both the state-classification and scientific-event levels.
+## Explore the Streamlit dashboard
 
-### State classification
+Launch the app from the project root:
 
-- Overall accuracy
-- Per-state precision, recall, and $F_1$ score
-- Confusion matrix
-- Pause precision, recall, and $F_1$ score
+```bash
+# Python 3.12 recommended; activate your preferred virtual/Conda environment first.
+python -m pip install -r requirements.txt
+python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8602
+```
 
-### Transition events
+Open <http://127.0.0.1:8602> in your browser. **Use `app.py` as the entry point** to get the complete navigation interface.
 
-- Catastrophe detection accuracy
-- Rescue detection accuracy
-- Pause-entry and pause-exit accuracy
-- Transition timing error
+The dashboard contains six pages:
 
-### Robustness and reliability
+1. **Trajectory Simulator** — generate and inspect trajectories, states, and dataset summaries.
+2. **ML Results** — compare classifier metrics and explore time-aligned predictions.
+3. **Cross-Regime Evaluation** — assess A → B and B → A generalization.
+4. **Scientific Analysis** — inspect aggregate metrics and uncertainty estimates.
+5. **Transition Insights** — analyze performance near state changes and event detection.
+6. **Experimental Data (Dryad)** — view experimental traces, frozen predictions, and feature-shift diagnostics.
 
-- Performance versus noise level
-- Performance versus sampling interval
-- Sensitivity to missing frames and outliers
-- Confidence calibration or state-probability quality when available
+### Cloud deployment
 
-Accuracy alone is not sufficient because the three states may be imbalanced. Pause-state performance is therefore a primary evaluation target.
+The dashboard is prepared for **Streamlit Community Cloud** as a visualization of precomputed results:
 
-## Controlled Noise Experiment
+- **Repository:** `fredericklaud/microtubule-states`
+- **Branch:** `main`
+- **Application file:** `app.py`
+- **Python:** `3.12`
+- **Dependencies:** `requirements.txt`
 
-The central controlled experiment will add Gaussian measurement noise to known simulated trajectories:
+Deploy from [share.streamlit.io](https://share.streamlit.io/). Cloud hosting does not require uploading the full Dryad source dataset or performing new PyTorch training. **A deployment URL will be added here after the app is published.**
 
-$$
-L_{\mathrm{observed}}(t)
-=
-L_{\mathrm{true}}(t)+\varepsilon(t),
-\qquad
-\varepsilon(t)\sim\mathcal{N}(0,\sigma^2).
-$$
+## Repository guide
 
-The noise scale $\sigma$ will be increased systematically to determine:
+| Location | Purpose |
+|---|---|
+| `app.py` | Main Streamlit entry point and navigation |
+| `pages/` | Dashboard analysis and visualization pages |
+| `src/microtubule_simulator/` | Simulation, prediction, and visualization code |
+| `scripts/train_microtubule_models.py` | SVM/CNN/LSTM training workflow |
+| `scripts/evaluate_cross_regime.py` | Cross-regime evaluation |
+| `scripts/analyze_microtubule_models.py` | Comparative scientific analysis |
+| `scripts/run_dryad_frozen_pilot.py` | Frozen-model experimental inference |
+| `scripts/compare_dryad_features.py` | Synthetic/experimental feature comparison |
+| `datasets/` | Versioned synthetic data and split manifests |
+| `results/` | Saved evaluation metrics, predictions, and figures |
+| `tests/` | Automated validation and regression tests |
+| `docs/` | Experiment details, analysis, and technical documentation |
 
-- When conventional threshold classification becomes unreliable
-- Whether temporal and probabilistic models degrade more gradually
-- Which methods best preserve pause and transition detection
-- How state-classification errors affect downstream scientific measurements
+To run code-quality and unit checks, install the development tools and execute:
 
-## Initial Development Scope
+```bash
+python -m pip install -e '.[dev]' ruff
+python -m ruff check .
+python -m pytest -q
+```
 
-The first implementation phase will remain deliberately narrow:
+Re-running training or generating new experimental predictions may require additional packages (including PyTorch), model weights, and locally available data; the cloud dependency set is designed for **displaying saved results**, not for retraining models.
 
-1. Build and validate the stochastic trajectory simulator.
-2. Establish the velocity-threshold baseline.
-3. Implement one classical machine-learning classifier.
-4. Evaluate both methods on clean and noisy synthetic trajectories.
-5. Add a Hidden Markov Model after the data and evaluation pipelines are stable.
+## Scope and scientific limitations
 
-This order establishes an interpretable scientific baseline before introducing more complex models.
+- The simulated regimes are **literature-informed**, not a validated substitute for real cellular dynamics.
+- Temporal windows and engineered features differ by model family; performance gaps are not a controlled architecture-only comparison.
+- The experimental pilot involved five selected recordings and **cannot establish real-data classification accuracy**.
+- A comprehensive HMM comparison, formal velocity-threshold benchmark, and systematic noise/missing-frame robustness sweeps were envisioned in the original proposal but **are not included as completed final-study results**.
 
-## Expected Outputs
+Future work includes experimental annotation, measurement alignment and calibration, testing on more varied experimental sources, and improving synthetic-to-real adaptation.
 
-The completed project should provide:
+## Scientific references and data
 
-- A reproducible simulator for three-state microtubule dynamics
-- A labeled synthetic benchmark dataset
-- Baseline and AI-based state-classification models
-- Growth, pause, and shortening predictions for every time point
-- Detected transition events and estimated event times
-- State probabilities or confidence values where supported
-- Color-coded trajectory visualizations
-- Comparative robustness results across noise and sampling conditions
+1. F. L. Amoah-Darko Jr. and D. White, “Modeling microtubule dynamic instability: Microtubule growth, shortening and pause,” *Journal of Theoretical Biology*, vol. 553, article 111257, 2022. [doi:10.1016/j.jtbi.2022.111257](https://doi.org/10.1016/j.jtbi.2022.111257).
+2. Experimental dataset: [Dryad, doi:10.5061/dryad.6djh9w16v](https://doi.org/10.5061/dryad.6djh9w16v). Consult the dataset record for its accompanying publication and reuse conditions.
 
-## Project Status
-
-The project is currently in the planning and initial implementation stage. The immediate priority is the simulator and the velocity-threshold baseline, followed by the first classical machine-learning experiment.
-
-## Scientific Foundation
-
-F. L. Amoah-Darko Jr. and D. White, “Modeling microtubule dynamic instability: Microtubule growth, shortening and pause,” *Journal of Theoretical Biology*, vol. 553, article 111257, 2022. [https://doi.org/10.1016/j.jtbi.2022.111257](https://doi.org/10.1016/j.jtbi.2022.111257)
-
-
+**Project:** CSC 534 — AI Identification of Microtubule Dynamic States  
+**Contributors:** Frederick Laud Amoah-Darko Jr. and Nii Bonney Opai-Tetteh
