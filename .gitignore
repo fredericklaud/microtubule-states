@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated research outputs
+outputs/*
+!outputs/.gitkeep
+
+# macOS metadata
+.DS_Store

@@ -1,0 +1,43 @@
+{
+    "model": "Random Forest Classifier",
+    "dataset": "Microtubule States Simulation Dataset",
+    "features": [
+        "length_um_observed",
+        "velocity_um_per_min",
+        "previous_velocity_um_per_min",
+        "rolling_mean_velocity_um_per_min",
+        "rolling_std_velocity_um_per_min"
+    ],
+    "best_parameters": {
+        "n_estimators": 300.0,
+        "max_depth": NaN,
+        "min_samples_leaf": 2.0,
+        "validation_accuracy": 0.9852207648254203,
+        "validation_macro_precision": 0.8925899208279141,
+        "validation_macro_recall": 0.9421944825834556,
+        "validation_macro_f1": 0.9146867157498519
+    },
+    "test_metrics": {
+        "experiment": "rf_baseline",
+        "model_parameters": {
+            "n_estimators": 300,
+            "max_depth": null,
+            "min_samples_leaf": 2,
+            "class_weight": "balanced",
+            "random_state": 602
+        },
+        "validation": {
+            "accuracy": 0.9852207648254203,
+            "precision_macro": 0.8925899208279141,
+            "recall_macro": 0.9421944825834556,
+            "f1_macro": 0.9146867157498519
+        },
+        "test": {
+            "accuracy": 0.981928355016931,
+            "precision_macro": 0.8852161054671542,
+            "recall_macro": 0.9350805287230123,
+            "f1_macro": 0.9072946796310002
+        }
+    },
+    "selection_reason": "Selected because it achieved the highest validation macro F1-score among the tested configurations."
+}
