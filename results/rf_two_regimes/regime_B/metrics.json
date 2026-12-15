@@ -1,0 +1,51 @@
+{
+  "experiment": "RF B -> B",
+  "model": "random_forest",
+  "features": [
+    "length_um_observed",
+    "velocity_um_per_min",
+    "previous_velocity_um_per_min",
+    "rolling_mean_velocity_um_per_min",
+    "rolling_std_velocity_um_per_min"
+  ],
+  "excluded_initial_samples_per_trajectory": 15,
+  "n_test_samples": 8902,
+  "test": {
+    "accuracy": 0.9464165356099753,
+    "macro_f1": 0.9436881747230638,
+    "per_state": {
+      "growing": {
+        "precision": 0.967607973421927,
+        "recall": 0.9419850414392561,
+        "f1-score": 0.9546246030933114
+      },
+      "paused": {
+        "precision": 0.86,
+        "recall": 0.9185295578738202,
+        "f1-score": 0.8883017055008408
+      },
+      "shortening": {
+        "precision": 0.9896694214876033,
+        "recall": 0.9866117404737385,
+        "f1-score": 0.9881382155750387
+      }
+    },
+    "confusion_matrix": [
+      [
+        4660,
+        278,
+        9
+      ],
+      [
+        153,
+        1849,
+        11
+      ],
+      [
+        3,
+        23,
+        1916
+      ]
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+    "experiment": "rf_baseline",
+    "model_parameters": {
+        "n_estimators": 300,
+        "max_depth": null,
+        "min_samples_leaf": 2,
+        "class_weight": "balanced",
+        "random_state": 602
+    },
+    "validation": {
+        "accuracy": 0.9852207648254203,
+        "precision_macro": 0.8925899208279141,
+        "recall_macro": 0.9421944825834556,
+        "f1_macro": 0.9146867157498519
+    },
+    "test": {
+        "accuracy": 0.981928355016931,
+        "precision_macro": 0.8852161054671542,
+        "recall_macro": 0.9350805287230123,
+        "f1_macro": 0.9072946796310002
+    }
+}

@@ -1,0 +1,7 @@
+source,model,fraction_abs_z_over_5,maximum_abs_z
+A,svm,0.0,2.488
+A,cnn,0.0,2.488
+A,lstm,0.0,2.488
+B,svm,0.0,2.404
+B,cnn,0.0,2.404
+B,lstm,0.0,2.404

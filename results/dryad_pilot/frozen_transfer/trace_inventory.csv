@@ -1,0 +1,6 @@
+trace_id,source_file,original_samples,resampled_bins,min_force_pN,median_force_pN,duration_min
+dryad_01,09_0520_014740_(ADM___Pause).pxp_FC_bin1_trace1.csv,4617,38,0.9054,0.9436,0.37
+dryad_02,09_0605_040820_(5_Rescues).pxp_FC_bin2_trace15.csv,8391,70,1.9916,2.0097,0.69
+dryad_03,09_0605_040820_(5_Rescues).pxp_FC_bin2_trace16.csv,64396,536,1.9833,2.0066,5.35
+dryad_04,09_0728_125507_(2_ADMs_-_Cat_-_Rupture).pxp_FC_bin3_trace20.csv,91692,764,3.9286,3.9937,7.63
+dryad_05,09_0728_125507_(2_ADMs_-_Cat_-_Rupture).pxp_FC_bin3_trace21.csv,120672,1005,3.9468,3.9954,10.04

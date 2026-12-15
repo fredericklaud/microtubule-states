@@ -1,0 +1,11 @@
+# Install the local microtubule simulator package.
+-e .
+
+# Web dashboard
+streamlit==1.67.0
+plotly>=6,<8
+
+# Scientific ML dependencies
+scikit-learn>=1.5,<2
+scipy>=1.11,<2
+joblib>=1.3,<2
