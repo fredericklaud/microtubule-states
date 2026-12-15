@@ -1,5 +1,12 @@
 # Machine Learning Identification of Microtubule Dynamic States
 
+🌐 **[Launch the Live Microtubule Dynamics Lab Dashboard](https://microtubule-dynamics-lab.streamlit.app)**
+
+Explore the interactive trajectory simulator, machine-learning results,
+cross-regime evaluation, statistical analysis, transition detection,
+and experimental Dryad findings.
+
+
 **From literature-informed simulation to machine-learning classification and exploratory experimental transfer.**
 
 This project investigates whether machine-learning models can identify when a microtubule is **growing**, **paused**, or **shortening** from noisy time-series measurements. We developed a reproducible stochastic simulator, evaluated four classifiers (SVM, Random Forest, 1D CNN, and LSTM), studied errors at state transitions, and tested frozen models on selected experimental recordings. A six-page Streamlit dashboard makes the methods and results explorable.
